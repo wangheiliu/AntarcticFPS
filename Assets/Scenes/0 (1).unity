@@ -4152,7 +4152,7 @@ MonoBehaviour:
   document: {fileID: 931414494}
   playerCamera: {fileID: 1218873617}
   character: {fileID: 1418771229}
-  <Title>k__BackingField: Uzi
+  title: Uzi
   subtitle: Pick Up
   key: 19
   visibilityDistance: 10
@@ -9938,7 +9938,7 @@ MonoBehaviour:
   document: {fileID: 1750152189}
   playerCamera: {fileID: 1218873617}
   character: {fileID: 1418771229}
-  <Title>k__BackingField: Interact
+  title: Interact
   subtitle: 
   key: 19
   visibilityDistance: 10

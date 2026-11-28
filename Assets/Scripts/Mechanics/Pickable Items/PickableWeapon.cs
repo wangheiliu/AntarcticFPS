@@ -17,9 +17,15 @@ public class PickableWeapon : BasePickableItems
         EnablePrompt += EnableProximityPrompt;
     }
 
+    void Start()
+    {
+        prompt.ChangePromptTextEvent(weaponData.Title, "Pick up weapon");
+    }
+
     void OnDisable()
     {
         UnregisterProximityEvents();
+        EnablePrompt -= EnableProximityPrompt;
     }
 
     void Update()

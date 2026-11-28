@@ -22,10 +22,11 @@ public class ProximityPrompt : MonoBehaviour
     [SerializeField] private Camera playerCamera;
     [SerializeField] private GameObject character;
     [SerializeField] private IProximityPromptTriggerable triggerableScript;
+    private int excludeMasks;
 
     [Header("Prompt Settings")]
     [SerializeField] private string title = "Interact";
-    [CreateProperty] public string Title
+    [CreateProperty] private string Title
     {
         get => title;
         set
@@ -35,7 +36,7 @@ public class ProximityPrompt : MonoBehaviour
             titleBinding?.MarkDirty();
         }
     }
-    [SerializeField] private string subtitle;
+    [SerializeField] private string subtitle = "";
 
     [CreateProperty] private string Subtitle
     {
@@ -76,15 +77,16 @@ public class ProximityPrompt : MonoBehaviour
 
     private int currVersion = -1;
 
-    private DataBinding titleBinding = new()
+    private readonly DataBinding titleBinding = new()
     {
         dataSourcePath = new(nameof(Title)),
         bindingMode = BindingMode.ToTarget
     };
 
-    private DataBinding subtitleBinding = new()
+    private readonly DataBinding subtitleBinding = new()
     {
-        dataSourcePath = new(nameof(Subtitle))
+        dataSourcePath = new(nameof(Subtitle)),
+        bindingMode = BindingMode.ToTarget
     };
     #endregion
 
@@ -92,17 +94,24 @@ public class ProximityPrompt : MonoBehaviour
     public event Action OnPromptRelease;
     public event Action OnPromptHold;
     public event Action<bool> OnPromptEnable;
+    public event Action<string, string> OnPromptTextChanged;
 
+    void Awake()
+    {
+        excludeMasks = LayerMask.GetMask("Player");
+    }
     void OnEnable()
     {
         document.RegisterUIReloadCallback(OnUIRefresh);
         OnPromptEnable += PromptVisibility;
+        OnPromptTextChanged += ChangePromptText;
     }
 
     void OnDisable()
     {
         document.UnregisterUIReloadCallback(OnUIRefresh);
         OnPromptEnable -= PromptVisibility;
+        OnPromptTextChanged -= ChangePromptText;
     }
 
     void OnUIRefresh(Renderer renderer, VisualElement _root, int version)
@@ -119,8 +128,8 @@ public class ProximityPrompt : MonoBehaviour
         promptTitle.SetBinding(nameof(Label.text), titleBinding);
         //promptTitle.SetText(Title);
         promptSubTitle = root.Q<Label>(className: "prompt-subtitle");
+        promptSubTitle.SetBinding(nameof(Label.text), subtitleBinding);
         //promptSubTitle.SetText(subtitle);
-        SetPromptBinding();
     }
 
     void Start()
@@ -135,7 +144,7 @@ public class ProximityPrompt : MonoBehaviour
 
         if (root != null)
         {
-            if (CalculateDistance())
+            if (CalculateDistance() && IsCameraFacingPrompt())
             {
                 root.style.display = DisplayStyle.Flex;
             }
@@ -147,7 +156,7 @@ public class ProximityPrompt : MonoBehaviour
 
         if (Keyboard.current != null)
         {
-            if (Keyboard.current[key].isPressed && CalculateDistance() && document.enabled == true)
+            if (Keyboard.current[key].isPressed && CalculateDistance() && document.enabled == true && IsCameraFacingPrompt())
             {
                 if (maxHeldTime == 0f)
                 {
@@ -155,6 +164,9 @@ public class ProximityPrompt : MonoBehaviour
                     return;
                 }
                 WasHeldFor += Time.deltaTime;
+            } else
+            {
+                WasHeldFor = 0f;
             }
 
             if (wasHeldFor >= maxHeldTime && maxHeldTime > 0f)
@@ -193,22 +205,6 @@ public class ProximityPrompt : MonoBehaviour
         } */
     }
 
-    protected virtual void SetPromptBinding()
-    {
-        if (promptTitle == null || promptSubTitle == null) return;
-
-        promptTitle.SetBinding(nameof(Label.text), new DataBinding()
-        {
-            dataSourceType = typeof(ShopItemData),
-            dataSourcePath = new(nameof(ShopItemData.Title))
-        });
-        promptSubTitle.SetBinding(nameof(Label.text), new DataBinding()
-        {
-            dataSourceType = typeof(ShopItemData),
-            dataSourcePath = new(nameof(ShopItemData.promptSubtitle))
-        });
-    }
-
     private void CalculateBorderRadius(float progress)
     {
         progress = Mathf.Clamp01(progress);
@@ -226,7 +222,7 @@ public class ProximityPrompt : MonoBehaviour
         float maxSafeRadius = Mathf.Min(progressWidth, maxFilledHeight) * 0.75f;
         float safeRadius = Mathf.Min(targetRadius, maxSafeRadius);
         
-        promptProgress.style.width = Length.Percent(progress * 100f);
+        promptProgress.style.height = Length.Percent(progress * 100f);
         promptProgress.style.borderTopLeftRadius = safeRadius;
         promptProgress.style.borderTopRightRadius = safeRadius;
         promptProgress.style.borderBottomLeftRadius = safeRadius;
@@ -248,6 +244,25 @@ public class ProximityPrompt : MonoBehaviour
         }
     }
 
+    private bool IsCameraFacingPrompt()
+    {
+        Vector3 viewPos = playerCamera.WorldToViewportPoint(document.transform.position);
+
+        bool isInBounds = viewPos.x >= 0 && viewPos.x <= 1 && viewPos.y >= 0 && viewPos.y <= 1 && viewPos.z > 0;
+        if (!isInBounds) return false;
+
+        if (Physics.Linecast(playerCamera.transform.position, document.bounds.center, out RaycastHit hit))
+        {
+            if (hit.transform == document.transform)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        return true;
+    }
+
     private void PromptVisibility(bool setting)
     {
         document.enabled = setting;
@@ -256,5 +271,24 @@ public class ProximityPrompt : MonoBehaviour
     public void EnablePrompt(bool setting)
     {
         OnPromptEnable?.Invoke(setting);
+    }
+
+    private void ChangePromptText(string title, string subtitle)
+    {
+        if (title != null)
+        {
+            Title = title;
+        }
+
+        if (subtitle != null)
+        {
+            Subtitle = subtitle;
+        }
+    }
+
+    public void ChangePromptTextEvent(string title, string subtitle)
+    {
+        OnPromptTextChanged?.Invoke(title, subtitle);
+        ChangePromptText(title, subtitle);
     }
 }
