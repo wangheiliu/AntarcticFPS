@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: WeaponAnimationMask
+  m_Mask: 00000000010000000100000000000000000000000100000001000000010000000100000000000000000000000100000001000000u
+  m_Elements:
+  - m_Path: 
+    m_Weight: 1
+  - m_Path: Body
+    m_Weight: 1
+  - m_Path: Body/Body
+    m_Weight: 1
+  - m_Path: Body/Body/WhiteBody
+    m_Weight: 1
+  - m_Path: Body/Head_bone
+    m_Weight: 1
+  - m_Path: Body/Head_bone/Head
+    m_Weight: 1
+  - m_Path: Body/Head_bone/Head/Face
+    m_Weight: 1
+  - m_Path: Body/Head_bone/Head/Face/Beak
+    m_Weight: 1
+  - m_Path: Body/Head_bone/Head/Face/Eyes
+    m_Weight: 1
+  - m_Path: Body/LeftArm
+    m_Weight: 1
+  - m_Path: Body/LeftArm/LeftArm_U_bone
+    m_Weight: 1
+  - m_Path: Body/LeftArm/LeftArm_U_bone/LeftArm_L_bone
+    m_Weight: 1
+  - m_Path: Body/LeftArm/LeftArm_U_bone/LeftArm_L_bone/LeftArm_L
+    m_Weight: 1
+  - m_Path: Body/LeftArm/LeftArm_U_bone/LeftArm_U
+    m_Weight: 1
+  - m_Path: Body/RightArm
+    m_Weight: 1
+  - m_Path: Body/RightArm/RightArm_U_bone
+    m_Weight: 1
+  - m_Path: Body/RightArm/RightArm_U_bone/RightArm_L_bone
+    m_Weight: 1
+  - m_Path: Body/RightArm/RightArm_U_bone/RightArm_L_bone/RightArm_L
+    m_Weight: 1
+  - m_Path: Body/RightArm/RightArm_U_bone/RightArm_U
+    m_Weight: 1
+  - m_Path: LeftFoot
+    m_Weight: 1
+  - m_Path: LeftFoot/Leg_L_bone
+    m_Weight: 1
+  - m_Path: LeftFoot/Leg_L_bone/Foot_L_bone
+    m_Weight: 1
+  - m_Path: LeftFoot/Leg_L_bone/Foot_L_bone/LeftFoot
+    m_Weight: 1
+  - m_Path: LeftFoot/Leg_L_bone/LeftLeg
+    m_Weight: 1
+  - m_Path: RightFoot
+    m_Weight: 1
+  - m_Path: RightFoot/Leg_R_bone
+    m_Weight: 1
+  - m_Path: RightFoot/Leg_R_bone/Foot_R_bone
+    m_Weight: 1
+  - m_Path: RightFoot/Leg_R_bone/Foot_R_bone/RightFoot
+    m_Weight: 1
+  - m_Path: RightFoot/Leg_R_bone/RightLeg
+    m_Weight: 1

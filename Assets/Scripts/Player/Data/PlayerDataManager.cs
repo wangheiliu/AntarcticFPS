@@ -19,8 +19,15 @@ public class PlayerDataManager : MonoBehaviour
         {
             Debug.Log("Starting to load data");
             CurrentPlayerData.Data = await CurrentPlayerData.LoadDataAsync();
-            CurrentPlayerData.Data = await SaveData.UpdateData(CurrentPlayerData.Data);
+            CurrentPlayerData.Data = await SaveData.UpdateData(CurrentPlayerData.Data, shopDatabase);
             data = CurrentPlayerData.Data;
+
+            foreach (WeaponType type in Enum.GetValues(typeof(WeaponType)))
+            {
+                var foundWeapon = data.weaponsOwned.Find(m => m.weaponType == Enum.GetName(typeof(WeaponType), type));
+                if (foundWeapon != null) return;
+                SaveDefaultWeapons(type);
+            }
         } catch (Exception ex)
         {
             Debug.LogError($"Failed to initialize player data: {ex.Message}");

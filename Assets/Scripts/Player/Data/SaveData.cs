@@ -4,7 +4,9 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Game.ScriptableObjects.Shop;
 using Player.PlayerData;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -118,7 +120,7 @@ public static class SaveData
         return null;
     }
 
-    public static async Awaitable<PlayerData> UpdateData(PlayerData data)
+    public static async Awaitable<PlayerData> UpdateData(PlayerData data, ShopDatabase database = null)
     {
         var defaultData = new PlayerData();
         FieldInfo[] fields = typeof(PlayerData).GetFields(BindingFlags.Public | BindingFlags.Instance); // this should get the current data model's fields
@@ -140,7 +142,9 @@ public static class SaveData
                     {
                         field.SetValue(data, Mathf.Clamp(Convert.ToSingle(saveValue), rangeAttribute.min, rangeAttribute.max));
                     }
-                } catch (InvalidCastException) {
+                }
+                catch (InvalidCastException)
+                {
                     continue;
                 }
             }
@@ -150,17 +154,55 @@ public static class SaveData
                 continue;
             }
 
-            if (saveValue.GetType() != defaultValue.GetType()) {
-                try {
+            if (saveValue.GetType() != defaultValue.GetType())
+            {
+                try
+                {
                     object converted = Convert.ChangeType(saveValue, defaultValue.GetType());
                     field.SetValue(data, converted);
-                } catch (InvalidCastException) {
+                }
+                catch (InvalidCastException)
+                {
                     continue;
-                } 
+                }
             }
 
-            if ((string)name == "saveVersion") {
+            if ((string)name == "saveVersion")
+            {
                 field.SetValue(data, defaultValue);
+            }
+        }
+
+        if (database != null)
+        {
+            foreach (var weapon in data.weaponsOwned)
+            {
+                if (string.IsNullOrWhiteSpace(weapon.weaponType))
+                {
+                    var shopItem = database.itemList.Find(m => m.dataName == weapon.weaponName);
+                    if (shopItem == null) continue;
+                    var weaponFound = shopItem as WeaponData;
+                    if (weaponFound == null) continue;
+                    weapon.weaponType = Enum.GetName(typeof(WeaponType), weaponFound.weaponType);
+                }
+            }
+
+            var primaryWeaponData = database.itemList.Find(m => m.dataName == data.primaryWeaponEquipped.weaponName) as WeaponData;
+            if (primaryWeaponData != null)
+            {
+                data.primaryWeaponEquipped.weaponType = Enum.GetName(typeof(WeaponType), primaryWeaponData.weaponType);
+            }
+
+            var secondaryWeaponData = database.itemList.Find(m => m.dataName == data.secondaryWeaponEquipped.weaponName) as WeaponData;
+            if (secondaryWeaponData != null)
+            {
+                data.secondaryWeaponEquipped.weaponType = Enum.GetName(typeof(WeaponType), secondaryWeaponData.weaponType);
+            }
+
+            var toolsData = database.itemList.Find(m => m.dataName == data.toolsEquipped.weaponName) as WeaponData;
+            if (toolsData != null)
+            {
+                data.toolsEquipped.weaponType = Enum.GetName(typeof(WeaponType), toolsData.weaponType);
             }
         }
 
@@ -171,7 +213,7 @@ public static class SaveData
 
 public static class CurrentPlayerData
 {
-    public static PlayerData Data {get; set;}
+    public static PlayerData Data { get; set; }
     public static async Awaitable<PlayerData> LoadDataAsync()
     {
         try
@@ -182,11 +224,12 @@ public static class CurrentPlayerData
                 Debug.LogWarning("Player data is null");
             }
             return Data;
-        } catch(Exception e)
+        }
+        catch (Exception e)
         {
             throw new Exception($"Player data loading error. Error Message: {e}");
         }
-        
+
     }
 
     public static PlayerData GetPlayerData()
