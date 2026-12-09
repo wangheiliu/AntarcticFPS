@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -223,6 +224,7 @@ public static class CurrentPlayerData
             {
                 Debug.LogWarning("Player data is null");
             }
+            SetRuntimeValues(Data);
             return Data;
         }
         catch (Exception e)
@@ -242,6 +244,18 @@ public static class CurrentPlayerData
         Debug.Log("Saving data...");
         await SaveData.Save(Data);
         Data = await SaveData.Load();
+    }
+
+    public static void SetRuntimeValues(PlayerData data)
+    {
+        data.progressionData.levelsCompletedSet = data.progressionData.levelsCompleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Debug.Log($"Levels Completed Set: {string.Join(", ", data.progressionData.levelsCompletedSet)}");
+        data.weaponsOwnedSet = data.weaponsOwned.ToHashSet(new WeaponsInventoryComparer());
+        Debug.Log($"Weapons Owned Set: {string.Join(", ", data.weaponsOwnedSet.Select(w => w.weaponName))}");
+        foreach (var weapon in data.weaponsOwnedSet)
+        {
+            weapon.attachmentsSet = weapon.attachments.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
     }
 }
 

@@ -28,6 +28,8 @@ public class PlayerDataManager : MonoBehaviour
                 if (foundWeapon != null) return;
                 SaveDefaultWeapons(type);
             }
+
+            CurrentPlayerData.SetRuntimeValues(data);
         } catch (Exception ex)
         {
             Debug.LogError($"Failed to initialize player data: {ex.Message}");

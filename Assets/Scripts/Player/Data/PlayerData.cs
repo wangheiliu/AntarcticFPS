@@ -18,6 +18,7 @@ namespace Player.PlayerData
         public WeaponsInventory toolsEquipped;
 
         public List<WeaponsInventory> weaponsOwned = new List<WeaponsInventory>();
+        [NonSerialized] public HashSet<WeaponsInventory> weaponsOwnedSet = new HashSet<WeaponsInventory>();
         public PlayerSettings settings = new PlayerSettings();
     }
 
@@ -28,6 +29,7 @@ namespace Player.PlayerData
         public int xp = 0;
         public int level = 1;
         public List<string> levelsCompleted = new List<string>();
+        [NonSerialized] public HashSet<string> levelsCompletedSet = new();
     }
 
     [Serializable]
@@ -61,6 +63,7 @@ namespace Player.PlayerData
         public string weaponType = "";
         [FormerlySerializedAs("level")] public int weaponLevel = 1;
         public List<string> attachments = new List<string>();
+        [NonSerialized] public HashSet<string> attachmentsSet = new HashSet<string>();
 
         public WeaponsInventory(string weaponName, WeaponType weaponType, List<string> attachments, int level = 1)
         {
@@ -69,7 +72,27 @@ namespace Player.PlayerData
             this.attachments = attachments;
             weaponLevel = level;
         }
+
+        public void AddAttachment(string attachmentName)
+        {
+            if (!attachmentsSet.Contains(attachmentName))
+            {
+                attachments.Add(attachmentName);
+                attachmentsSet.Add(attachmentName);
+            }
+        }
     }
 
-    
+    public class WeaponsInventoryComparer : IEqualityComparer<WeaponsInventory>
+    {
+        public bool Equals(WeaponsInventory x, WeaponsInventory y)
+        {
+            return x.weaponName == y.weaponName;
+        }
+
+        public int GetHashCode(WeaponsInventory obj)
+        {
+            return obj.weaponName.GetHashCode();
+        }
+    }
 }
