@@ -10,6 +10,7 @@ public class PickableWeapon : BasePickableItems
     [DoNotSerialize] public WeaponData WeaponData { get; }
     public static event Action<PickableWeapon, Weapon> OnWeaponPickup;
     public event Action<bool> EnablePrompt;
+    private bool isWeaponDropped = true;
 
     void OnEnable()
     {
@@ -30,7 +31,10 @@ public class PickableWeapon : BasePickableItems
 
     void Update()
     {
-        
+        if (isWeaponDropped)
+        {
+            transform.Rotate(50f * Time.deltaTime * Vector3.up, Space.World);
+        }
     }
 
     public override void OnProximityPromptHold()
@@ -46,7 +50,7 @@ public class PickableWeapon : BasePickableItems
     public override void OnProximityPromptTrigger()
     {
         Weapon weapon = new(weaponData, weaponData.clipSize);
-        prompt.EnablePrompt(false);
+        EnableProximityPrompt(false);
         OnWeaponPickup?.Invoke(this, weapon);
     }
 
@@ -57,7 +61,28 @@ public class PickableWeapon : BasePickableItems
         if (state)
         {
             transform.SetParent(null, worldPositionStays: true);
+            transform.rotation = Quaternion.identity;
+            transform.localRotation = Quaternion.identity;
+            WeaponDropEffects();
+            isItemPickedUp = false;
+            Debug.Log("Weapon dropped");
+        } else
+        {
+            transform.rotation = Quaternion.identity;
+            transform.localRotation = Quaternion.identity;
+            WeaponPickupEffects();
+            isItemPickedUp = true;
+            Debug.Log("Weapon picked up");
         }
+    }
+
+    private void WeaponPickupEffects()
+    {
+        isWeaponDropped = false;
+    }
+    private void WeaponDropEffects()
+    {
+        isWeaponDropped = true;
     }
 
     public void InvokeEnableProximityEvent(bool state)

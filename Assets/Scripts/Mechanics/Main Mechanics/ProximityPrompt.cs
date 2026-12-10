@@ -1,5 +1,6 @@
 using System;
 using Game.ScriptableObjects.Shop;
+using NUnit.Framework;
 using Unity.Properties;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -66,6 +67,7 @@ public class ProximityPrompt : MonoBehaviour
             CalculateBorderRadius(progress);
         }
     }
+    private bool isPromptHeld = false;
 
     #region UI Variables
     private VisualElement root;
@@ -90,9 +92,11 @@ public class ProximityPrompt : MonoBehaviour
     };
     #endregion
 
+    #pragma warning disable 0067
     public event Action OnPromptTrigger;
     public event Action OnPromptRelease;
     public event Action OnPromptHold;
+    #pragma warning restore 0067
     public event Action<bool> OnPromptEnable;
     public event Action<string, string> OnPromptTextChanged;
 
@@ -164,8 +168,10 @@ public class ProximityPrompt : MonoBehaviour
                     return;
                 }
                 WasHeldFor += Time.deltaTime;
+                isPromptHeld = true;
             } else
             {
+                isPromptHeld = false;
                 WasHeldFor = 0f;
             }
 
@@ -207,6 +213,9 @@ public class ProximityPrompt : MonoBehaviour
 
     private void CalculateBorderRadius(float progress)
     {
+        if (promptProgress == null) return;
+        if (prompt == null) return;
+        if (!isPromptHeld) return;
         progress = Mathf.Clamp01(progress);
 
         float width = prompt.resolvedStyle.width;

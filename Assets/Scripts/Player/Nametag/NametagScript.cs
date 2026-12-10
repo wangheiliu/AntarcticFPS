@@ -50,6 +50,11 @@ public class NametagScript : MonoBehaviour
 
     void OnUIRefresh(PanelRenderer renderer, VisualElement _root, int version)
     {
+        if (currVersion == version)
+        {
+            return;
+        }
+        currVersion = version;
         nameInputRoot = _root;
         nameVisualRoot = _root;
 

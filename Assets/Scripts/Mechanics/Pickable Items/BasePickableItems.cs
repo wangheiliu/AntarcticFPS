@@ -4,6 +4,7 @@ using UnityEngine;
 public abstract class BasePickableItems : MonoBehaviour, IProximityPromptTriggerable
 {
     [SerializeField] protected ProximityPrompt prompt;
+    [SerializeField] protected bool isItemPickedUp = false;
 
     void OnEnable()
     {
