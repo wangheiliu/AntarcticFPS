@@ -2294,7 +2294,7 @@ Transform:
   m_GameObject: {fileID: 466840076}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.58681, y: 0.573, z: -3.43716}
+  m_LocalPosition: {x: 8.58681, y: 0.573, z: -0.64}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2336,15 +2336,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Mechanics.NavNPC.Enemy.BaseEnemyScript
   agent: {fileID: 466840082}
-  seenDistance: 10
+  detectionDistance: 20
+  loseSightCounter: 0
   maxSpeed: 5
   maxDistanceFromTarget: 2
+  detectionAngle: 45
   loseTime: 5
-  target: {fileID: 1845609700}
+  target: {fileID: 0}
   playerMask:
     serializedVersion: 2
     m_Bits: 0
-  controller: {fileID: 1845609701}
+  targetController: {fileID: 0}
 --- !u!1 &470501267 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -4344346542145035483, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
@@ -10767,16 +10769,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -208940939405492588, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
---- !u!4 &1845609700 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5474894314067739932, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
-  m_PrefabInstance: {fileID: 5137560999664054974}
-  m_PrefabAsset: {fileID: 0}
---- !u!143 &1845609701 stripped
-CharacterController:
-  m_CorrespondingSourceObject: {fileID: 6657239515231224356, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
-  m_PrefabInstance: {fileID: 5137560999664054974}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1863249689
 GameObject:
   m_ObjectHideFlags: 0
@@ -11660,7 +11652,7 @@ Transform:
   m_GameObject: {fileID: 2010113748}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1551, y: -1.427, z: -14}
+  m_LocalPosition: {x: 0, y: -1.427, z: -14}
   m_LocalScale: {x: 1, y: 0.2, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12408,8 +12400,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7285181132938258446, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      propertyPath: field of view
+      value: 60.000004
+      objectReference: {fileID: 0}
+    - target: {fileID: 7285181132938258446, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      propertyPath: m_FocalLength
+      value: 20.78461
+      objectReference: {fileID: 0}
+    - target: {fileID: 7285181132938258446, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
       propertyPath: m_CullingMask.m_Bits
       value: 63
+      objectReference: {fileID: 0}
+    - target: {fileID: 7285181132938258446, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      propertyPath: m_projectionMatrixMode
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9061400031016554100, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
       propertyPath: m_Enabled
