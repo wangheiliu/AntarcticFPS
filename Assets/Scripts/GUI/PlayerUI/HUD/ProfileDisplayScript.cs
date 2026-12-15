@@ -1,3 +1,4 @@
+using System;
 using System.Reflection;
 using Player.PlayerData;
 using Unity.VisualScripting;
@@ -38,10 +39,17 @@ public class ProfileDisplayScript : MonoBehaviour
     {
         
     }
-
-    private void DisplayStats()
+    private async void DisplayStats()
     {
-        usernameLabel.text = GeneralPlayerDataManager.Username;
+        try
+        {
+            PlayerData playerData = await CurrentPlayerData.LoadDataAsync();
+            usernameLabel.text = playerData.username;
+        } catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        
 
         PropertyInfo[] properties = typeof(ProgressionDataManager).GetProperties(BindingFlags.Public | BindingFlags.Static);
 

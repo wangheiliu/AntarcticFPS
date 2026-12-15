@@ -257,6 +257,11 @@ public static class CurrentPlayerData
             weapon.attachmentsSet = weapon.attachments.ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
     }
+
+    public async static Awaitable<PlayerData> RequestData()
+    {
+        return await LoadDataAsync();
+    }
 }
 
 public static class SavePlayerKey

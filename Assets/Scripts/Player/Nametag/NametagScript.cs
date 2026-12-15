@@ -40,15 +40,17 @@ public class NametagScript : MonoBehaviour
     private bool isUIReady = false;
     private int currVersion = -1;
     private readonly string pattern = @"^[a-zA-Z0-9]{3,15}$";
+    private event Func<Awaitable<PlayerData>> RequestData;
 
     void OnEnable()
     {
         // set the username and last username to be the player's preferred username if possible
+        RequestData += CurrentPlayerData.RequestData;
         nameUI.RegisterUIReloadCallback(OnUIRefresh);
         UIInputDocument.RegisterUIReloadCallback(OnUIRefresh);
     }
 
-    void OnUIRefresh(PanelRenderer renderer, VisualElement _root, int version)
+    async void OnUIRefresh(PanelRenderer renderer, VisualElement _root, int version)
     {
         if (currVersion == version)
         {
@@ -67,18 +69,27 @@ public class NametagScript : MonoBehaviour
 
         GeneralPlayerDataManager.OnUsernameChanged += SetUsernameDisplay;
 
-        if (CurrentPlayerData.Data != null)
+        try
         {
-            if (!CurrentPlayerData.Data.hasSetUserName)
+            PlayerData tmp = await RequestData?.Invoke();
+            if (tmp != null)
             {
-                if (nameInputRoot == null) return;
-                if (nameElement == null) return;
-                nameInputRoot.style.display = DisplayStyle.Flex;
+                if (!tmp.hasSetUserName)
+                {
+                    if (nameInputRoot == null) return;
+                    if (nameElement == null) return;
+                    nameInputRoot.style.display = DisplayStyle.Flex;
+                }
+            } else
+            {
+                Debug.LogWarning("Failed to load player data");
             }
-        } else
+        } catch (Exception e)
         {
-            Debug.LogWarning("Player data not loaded in yet");
+            Debug.LogException(e);
         }
+
+
 
         if (isUIReady)
         {
@@ -106,18 +117,20 @@ public class NametagScript : MonoBehaviour
                 {
                     UIInputDocument.enabled = false;
                 }
-                
+
                 if (nameElement != null)
                 {
                     nameElement.text = CurrentPlayerData.Data.username;
                 }
-                
-            } else
+
+            }
+            else
             {
                 Debug.LogWarning("Username not found. Prompting user");
                 UIInputDocument.enabled = true;
             }
-        } else
+        }
+        else
         {
             Debug.LogWarning("Data not found nor loaded in yet");
         }
