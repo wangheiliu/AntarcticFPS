@@ -14,11 +14,13 @@ namespace Game.Mechanics.NavNPC.Enemy
 
         [Header("Enemy Settings")]
         [SerializeField] private float detectionDistance = 10f;
-        [SerializeField]private float loseSightCounter = 0f;
+        [SerializeField] private float loseSightCounter = 0f;
         [SerializeField] private float maxSpeed = 5f;
-        [SerializeField] [Tooltip("The maximum distance the enemy can be from the target")] 
+        [SerializeField]
+        [Tooltip("The maximum distance the enemy can be from the target")]
         private float maxDistanceFromTarget = 2f;
-        [SerializeField] [Tooltip("The angle within which the enemy can detect the player")] 
+        [SerializeField]
+        [Tooltip("The angle within which the enemy can detect the player")]
         private float detectionAngle = 45f;
         [SerializeField] private float loseTime = 5f;
 
@@ -49,8 +51,11 @@ namespace Game.Mechanics.NavNPC.Enemy
         protected bool isInSight = false;
         protected bool isInFieldOfView = false;
         protected bool isRotating = false;
+
+        private Quaternion originalRot;
         void Start()
         {
+            originalRot = transform.rotation;
             playerMask = LayerMask.GetMask("Player");
             playerNameLayerMask = LayerMask.NameToLayer("Player");
             baseSpeed = agent.speed;
@@ -67,7 +72,7 @@ namespace Game.Mechanics.NavNPC.Enemy
             Vector3 move = Target.position - (maxDistanceFromTarget * transform.forward);
             agent.SetDestination(move);
             CalculateSpeed();
-            
+
         }
 
         private void CalculateSpeed()
@@ -77,7 +82,8 @@ namespace Game.Mechanics.NavNPC.Enemy
             {
                 agent.speed = Mathf.MoveTowards(agent.speed, baseSpeed, Time.deltaTime * 5f);
                 return;
-            };
+            }
+            ;
 
             isInRange = IsTargetInRange();
             //add lerping to the speed calculation so that the agent doesn't instantly change speed when the target is moving.
@@ -86,7 +92,8 @@ namespace Game.Mechanics.NavNPC.Enemy
                 agent.speed = Mathf.MoveTowards(agent.speed, maxSpeed, Time.deltaTime * 5f);
                 //Debug.Log($"Agent is closer to the target than the destination. Setting speed to max speed. Distance to Target: {distanceToTarget}, Range: {range}");
                 return;
-            } else
+            }
+            else
             {
                 float dot = Vector3.Dot(agent.velocity.normalized, targetController.velocity.normalized);
                 float desiredSpeed = Mathf.Clamp(targetController.velocity.magnitude * -dot, baseSpeed, maxSpeed);
@@ -100,81 +107,6 @@ namespace Game.Mechanics.NavNPC.Enemy
 
         private Transform FindClosestTarget()
         {
-            /*Transform tryTarget = null;
-            isInRange = IsTargetInRange();
-            if (!isInRange)
-            {
-                //Debug.Log("Target is not in range");
-                return LoseSightOfTarget() ? Target : null;
-            }
-            if (Target != null)
-            {
-                if (Vector3.Distance(transform.position, Target.position) > detectionDistance)
-                {
-                    if (!LoseSightOfTarget())
-                    {
-                        loseSightCounter = 0f;
-                        Debug.Log("Lost sight of target");
-                        return null;
-                    }
-                }
-            }
-            if (Physics.Raycast(transform.position, transform.forward * detectionDistance, out RaycastHit hit, detectionDistance))
-            {
-                if (hit.transform == Target) return Target;
-                if (hit.transform.gameObject.layer != playerNameLayerMask)
-                {
-                    Debug.Log($"Hit object is not player. Hit object: {hit.transform.name}, Layer: {hit.transform.gameObject.layer}, Player Layer: {playerNameLayerMask}");
-                    return LoseSightOfTarget() ? Target : null;
-                }
-
-                if (hit.transform.CompareTag("Player"))
-                {
-                    isInSight = true;
-                    loseSightCounter = 0f;
-                    tryTarget = hit.transform;
-                } else
-                {
-                    Debug.Log($"Hit object is not player. Hit object: {hit.transform.name}, Layer: {hit.transform.gameObject.layer}, Player Layer: {playerNameLayerMask}");
-                    isInSight = false;
-                }
-            } 
-
-            if (tryTarget == null)
-            {
-                isInSight = false;
-                Debug.Log("No target in sight");
-                loseSightCounter = 0f;
-                return LoseSightOfTarget() ? Target : null;
-            }
-
-            if (isInSight)
-            {
-                Vector3 directionToTarget = (tryTarget.position - transform.position).normalized;
-                float angleToTarget = Vector3.SignedAngle(transform.forward, directionToTarget, Vector3.up);
-                Debug.Log($"Angle to Target: {angleToTarget}, Detection Angle: {detectionAngle}");
-                if (angleToTarget < detectionAngle && angleToTarget > -detectionAngle)
-                {
-                    loseSightCounter = 0f;
-                    isInFieldOfView = true;
-                    return tryTarget;
-                } else
-                {
-                    isInFieldOfView = false;
-                    Debug.Log("Target out of field of view");
-                    return LoseSightOfTarget() ? Target : null;
-                }
-            }
-            
-            if (LoseSightOfTarget())
-            {
-                loseSightCounter = 0f;
-                return Target;
-            } else
-            {
-                loseSightCounter = 0f;
-                Debug.Log("Lost sight of target");
-            }*/
             int hits = Physics.OverlapSphereNonAlloc(transform.position + (transform.forward * detectionDistance), detectionDistance, hitsCollider, layerMask: playerMask);
             if (hits == 0 && hitsCollider[0] == null)
             {
@@ -187,27 +119,32 @@ namespace Game.Mechanics.NavNPC.Enemy
             Vector3 dirToTarget = (closestTarget.position - transform.position).normalized;
             float angleCheck = Vector3.SignedAngle(transform.forward, dirToTarget, Vector3.up);
             //Debug.Log($"Angle that the enemy saw is {angleCheck}");
+            
             if (angleCheck < detectionAngle && angleCheck > -detectionAngle)
             {
                 isInFieldOfView = true;
-            } else
+            }
+            else
             {
                 isInFieldOfView = false;
                 //Debug.Log("Target out of field of view");
                 return LoseSightOfTarget() ? Target : null;
             }
+            Debug.DrawLine(transform.position, dirToTarget);
 
             if (Physics.Raycast(transform.position, dirToTarget, out RaycastHit hit, detectionDistance))
             {
                 //Debug.Log("Raycasting to target");
                 if (Target == hit.collider.transform)
                 {
+                    loseSightCounter = 0f;
                     return Target;
                 }
                 if (isInFieldOfView)
                 {
                     loseSightCounter = 0f;
                     isInFieldOfView = true;
+                    agent.updateRotation = true;
                     return closestTarget;
                 } else
                 {
@@ -216,7 +153,8 @@ namespace Game.Mechanics.NavNPC.Enemy
                     loseSightCounter += Time.deltaTime;
                     return LoseSightOfTarget() ? Target : null;
                 }
-            } else
+            }
+            else
             {
                 isInFieldOfView = false;
                 //Debug.Log("Target out of field of view");
@@ -232,9 +170,11 @@ namespace Game.Mechanics.NavNPC.Enemy
                 loseSightCounter += Time.deltaTime;
                 //Debug.Log($"Lose Sight Counter: {loseSightCounter}");
                 return true;
-            } else
+            }
+            else
             {
                 loseSightCounter = 0f;
+                agent.ResetPath();
                 //Debug.Log("Lost sight of target");
             }
             return false;
@@ -252,14 +192,15 @@ namespace Game.Mechanics.NavNPC.Enemy
                         return true;
                     }
                 }
-                return false;   
+                return false;
             }
             float distanceToTarget = (Target.position - agent.transform.position).magnitude;
             float range = (Target.forward * maxDistanceFromTarget).magnitude;
             if (distanceToTarget < range)
             {
                 return true;
-            } else
+            }
+            else
             {
                 return false;
             }
@@ -274,41 +215,56 @@ namespace Game.Mechanics.NavNPC.Enemy
             if (Target != null) return;
             if (!NavMesh.FindClosestEdge(transform.position, out NavMeshHit hit, NavMesh.AllAreas))
             {
-                Debug.Log("No nearest edge found");
+                //Debug.Log("No nearest edge found");
                 agent.updateRotation = true;
                 return;
             }
             float dot = Vector3.Dot(transform.forward, (hit.position - transform.position).normalized);
-            Debug.Log($"Enemy dot is: {dot}");
-
+            //Debug.Log($"Enemy dot is: {dot}");
+            Debug.DrawLine(transform.forward, (hit.position - transform.position).normalized, Color.green);
             if (hit.distance > 1f)
             {
                 agent.updateRotation = true;
                 return;
             }
 
-            if (dot < 0.35f && !isRotating)
-            {
-                Debug.Log("Enemy is facing away from the wall.");
-                agent.updateRotation = true;
-                return;
-            }
-
-            //Debug.Log($"Nearest edge distance is: {hit.distance}");
-            //Debug.Log("Rotating...");
-            agent.updateRotation = false;
             Vector3 desiredDir = -(hit.position - transform.position).normalized;
-            Quaternion desiredRot = Quaternion.LookRotation(desiredDir);
-
-            if (Quaternion.Angle(transform.rotation, desiredRot) < 5f)
+            Quaternion desiredRot = Quaternion.LookRotation(desiredDir); //temporarily subsitute in as transform.rotation, if it is rotating, then rotatetowards
+            desiredRot.eulerAngles = new Vector3(0f, desiredRot.eulerAngles.y, 0f);
+            if (Quaternion.Angle(transform.rotation, desiredRot) < 5f && isRotating)
             {
                 agent.updateRotation = true;
                 isRotating = false;
+                originalRot = desiredRot;
                 return;
             }
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, desiredRot, agent.angularSpeed * Time.deltaTime);
-            isRotating = true;
-            agent.updateRotation = true;
+
+            
+
+            if (dot > 0.1f) //change up this condition
+            {
+                //Debug.Log("Enemy is facing away from the wall.");
+                originalRot = transform.rotation;
+                agent.updateRotation = false;
+                isRotating = true;
+            } else
+            {
+                if (isRotating)
+                {
+                    transform.rotation = Quaternion.SlerpUnclamped(originalRot, desiredRot, agent.angularSpeed * Time.deltaTime);
+                } else
+                {
+                    agent.updateRotation = true;
+                }
+                return;
+            }
+
+            if (isRotating)
+            {
+                transform.rotation = Quaternion.SlerpUnclamped(originalRot, desiredRot, agent.angularSpeed * Time.deltaTime);
+                isRotating = true;
+            }
+            Debug.Log("Rotating...");
         }
     }
 }

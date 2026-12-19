@@ -3,6 +3,9 @@
     <ui:VisualElement name="container" class="prompt-container" style="flex-grow: 1;">
         <ui:Label text="E" name="prompt" class="prompt-box" style="font-size: 85px; -unity-text-auto-size: best-fit 25px 100px; padding-top: 0; padding-right: 0; padding-bottom: 0; padding-left: 0;">
             <ui:VisualElement name="prompt-progress" class="prompt-progress" style="flex-grow: 1; filter: none; background-color: rgba(36, 36, 36, 0.784); width: 100%; backdrop-filter: none; height: 0%;"/>
+            <Bindings>
+                <ui:DataBinding property="text" update-trigger="WhenDirty" data-source-type="ProximityPrompt, Assembly-CSharp" data-source-path="Key" binding-mode="ToTarget"/>
+            </Bindings>
         </ui:Label>
         <ui:VisualElement name="prompt-text-container" class="prompt-text-container" style="flex-grow: 1; height: auto; flex-shrink: 1;">
             <ui:Label text="Interact" name="prompt-title" class="prompt-title" style="-unity-text-auto-size: none; margin-left: 2px; margin-top: 2px; font-size: 17px; padding-top: 2px; padding-bottom: 2px; margin-right: 2px;">

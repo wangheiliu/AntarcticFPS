@@ -26,8 +26,8 @@ public class ProximityPrompt : MonoBehaviour
     private int excludeMasks;
 
     [Header("Prompt Settings")]
-    [SerializeField] private string title = "Interact";
-    [CreateProperty] private string Title
+    [SerializeField, DontCreateProperty] private string title = "Interact";
+    [CreateProperty] public string Title
     {
         get => title;
         set
@@ -37,9 +37,9 @@ public class ProximityPrompt : MonoBehaviour
             titleBinding?.MarkDirty();
         }
     }
-    [SerializeField] private string subtitle = "";
+    [SerializeField, DontCreateProperty] private string subtitle = "";
 
-    [CreateProperty] private string Subtitle
+    [CreateProperty] public string Subtitle
     {
         get => subtitle;
         set
@@ -49,7 +49,17 @@ public class ProximityPrompt : MonoBehaviour
             subtitleBinding?.MarkDirty();
         }
     }
-    [SerializeField] private Key key = Key.E;
+    [SerializeField, DontCreateProperty] private Key key = Key.E;
+    [CreateProperty] public Key Key
+    {
+        get => key;
+        set
+        {
+            if (key == value) return;
+            key = value;
+            keyBinding?.MarkDirty();
+        }
+    }
     [SerializeField] private float visibilityDistance = 10f;
     [SerializeField] private float maxHeldTime = 3f;
 
@@ -88,6 +98,12 @@ public class ProximityPrompt : MonoBehaviour
     private readonly DataBinding subtitleBinding = new()
     {
         dataSourcePath = new(nameof(Subtitle)),
+        bindingMode = BindingMode.ToTarget
+    };
+
+    private readonly DataBinding keyBinding = new()
+    {
+        dataSourcePath = new(nameof(Key)),
         bindingMode = BindingMode.ToTarget
     };
     #endregion
@@ -133,7 +149,16 @@ public class ProximityPrompt : MonoBehaviour
         //promptTitle.SetText(Title);
         promptSubTitle = root.Q<Label>(className: "prompt-subtitle");
         promptSubTitle.SetBinding(nameof(Label.text), subtitleBinding);
+
+        prompt.SetBinding(nameof(Label.text), keyBinding);
         //promptSubTitle.SetText(subtitle);
+    }
+
+    void OnValidate()
+    {
+        prompt?.SetText(Enum.GetName(typeof(Key), key));
+        promptTitle?.SetText(title);
+        promptSubTitle?.SetText(subtitle);
     }
 
     void Start()

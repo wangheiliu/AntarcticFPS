@@ -51,6 +51,10 @@ public class HotbarScript : MonoBehaviour
     void Awake()
     {
         weapons = new List<Weapon> { primaryWeapon, secondaryWeapon, tools };
+        foreach (Transform weapon in weaponContainer.transform)
+        {
+            weapon.gameObject.SetActive(false);
+        }
     }
     void OnEnable()
     {

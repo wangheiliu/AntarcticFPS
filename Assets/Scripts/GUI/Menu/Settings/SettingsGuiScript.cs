@@ -237,12 +237,12 @@ public class SettingsScript : MonoBehaviour
             }
 
             (settingElement as VisualElement).dataSource = settingsDatabase.settingsObjects.Find(data => data.DataName == settingElement.DataName);
-
+            
             if (settingElement is CustomIntSlider slider)
             {
                 slider.Value = Convert.ToInt32(fieldValue);
             }
-            else if (settingElement is SlideToggle toggle)
+            else if (settingElement is SlideToggle toggle) //change this
             {
                 toggle.value = Convert.ToBoolean(fieldValue);
             }

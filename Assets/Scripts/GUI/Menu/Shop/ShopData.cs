@@ -53,7 +53,8 @@ public class ShopData : MonoBehaviour
     private Label purchasePromptTitle;
     private Label moneyDisplay;
 
-    private Dictionary<string, Foldout> foldouts = new();
+    private Dictionary<ShopItemCatagory, Foldout> foldouts = new();
+    private Dictionary<string, List<StatValue>> itemGroups = new();
     private int currVersion = -1;
     public List<ShopLookupTable> lookUpTable = new();
     private event Action ViewButtonLambda;
@@ -61,7 +62,6 @@ public class ShopData : MonoBehaviour
     public event Action<WeaponsInventory> OnItemPurchased;
 
     private ShopItemData currentItem;
-    
     
     void OnEnable()
     {
@@ -73,6 +73,7 @@ public class ShopData : MonoBehaviour
     void OnUIReloaded(PanelRenderer renderer, VisualElement _root, int version)
     {
         if (currVersion == version) return;
+        foldouts.Clear();
         currVersion = version;
         root = _root;
         infoScrollContainer = root.Q<ScrollView>("info-scroller");
@@ -80,6 +81,19 @@ public class ShopData : MonoBehaviour
         infoPurchaseButton = root.Q<Button>("purchase-button");
         purchasePromptTitle = root.Q<Label>("prompt-message-label");
         moneyDisplay = root.Q<Label>("money-counter");
+
+        foreach (ShopItemCatagory catagory in Enum.GetValues(typeof(ShopItemCatagory)))
+        {
+            if (catagory == ShopItemCatagory.Any)
+            {
+                continue;
+            }
+            Foldout foldout = root.Q<Foldout>(catagory.ToString().ToLower());
+            if (foldout != null)
+            {
+                foldouts.TryAdd(catagory, foldout);
+            }
+        }
 
         CheckPurchasedLambda = () => CheckItemPurchased(currentItem);
 
@@ -96,21 +110,6 @@ public class ShopData : MonoBehaviour
 
     public void PopulateUI(ShopDatabase database)
     {
-        //adds the foldouts first
-        string[] ShopItemCatagory = Enum.GetNames(typeof(ShopItemCatagory)).ToArray(); //select is basically .map() from JavaScript, nice
-        foreach (string str in ShopItemCatagory)
-        {
-            if (str == "Any")
-            {
-                continue;
-            }
-            Foldout foldout = root.Q<Foldout>(str);
-            if (foldout != null)
-            {
-                foldouts.TryAdd(str, foldout);
-            }
-        }
-
         foreach (ShopItemData item in database.itemList)
         {
             string itemType = item.type.ToString();
@@ -119,7 +118,7 @@ public class ShopData : MonoBehaviour
 
             
             // shop cards in foldouts
-            var foldoutContainer = root.Q<Foldout>(itemType.ToLower());
+            Foldout foldoutContainer = foldouts[item.type];
             TemplateContainer templateUI = shopCardTemplate.Instantiate();
             templateUI.dataSource = item;
             Label title = templateUI.Q<Label>("Title");
@@ -153,10 +152,7 @@ public class ShopData : MonoBehaviour
     {
         currentItem = item;
         infoScrollContainer.Clear();
-
-        Type type = item.GetType();
-        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy;
-        FieldInfo[] fields = type.GetFields(flags);
+        List<(StatDisplay, object)> attributes = item.GetItemAttributeDispatcher(item);
 
         Dictionary<string, List<StatValue>> groups = new();
         infoScrollContainer.dataSource = item;
@@ -165,39 +161,24 @@ public class ShopData : MonoBehaviour
         infoTitle.text = item.title;
         purchasePromptTitle.text = $"Would you like to buy: {item.title ?? "item"}? (${item.cost})";
         
-
-        
-        // gets the values from the item parameter
-        foreach (FieldInfo field in fields)
+        foreach (var attribute in attributes)
         {
-            
-            StatDisplay statDisplay = field.GetCustomAttribute<StatDisplay>();
-            if (statDisplay == null)
+            StatDisplay stat = attribute.Item1;
+            string group = stat.Group;
+            StatValue statValue = new()
             {
-                continue;
-            }
-            // check if value exists or not and add them to a List
-            string statName = statDisplay.DisplayName;
-            string unit = statDisplay.Unit;
-            object value = field.GetValue(item);
-            string group = statDisplay.Group;
+                Name = stat.DisplayName,
+                Prefix = stat.Prefix,
+                Unit = stat.Unit,
+                Value = attribute.Item2
+            };
 
-            if (string.IsNullOrEmpty(group))
-            {
-                continue;
-            }
-
-            if (!groups.ContainsKey(group))
+            if (!groups.ContainsKey(stat.Group))
             {
                 groups[group] = new();
             }
 
-            groups[group].Add(new StatValue
-            {
-                Name = statName,
-                Value = value,
-                Unit = unit
-            });
+            groups[group].Add(statValue);
         }
         // use a foreach loop to clone these cards for the group
         foreach (var group in groups)

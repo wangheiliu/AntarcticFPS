@@ -1,5 +1,5 @@
 :root {
-    display: none;
+    display: flex;
 }
 
 #health-progress-bar,
