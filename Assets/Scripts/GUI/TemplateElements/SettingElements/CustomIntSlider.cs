@@ -205,15 +205,25 @@ namespace BasicUIControls
             }
         }
 
+        protected override void ChangeValue(object newValue)
+        {
+            if (newValue is int value)
+            {
+                Value = value;
+            }
+        }
+
         protected override void OnAttachToPanel(AttachToPanelEvent evt)
         {
             slider?.RegisterValueChangedCallback(OnFieldChanged);
             intField?.RegisterValueChangedCallback(OnFieldChanged);
+            SetValueEvt += ChangeValue;
         }
         protected override void OnDetachFromPanel(DetachFromPanelEvent evt)
         {
             slider?.UnregisterValueChangedCallback(OnFieldChanged);
             intField?.UnregisterValueChangedCallback(OnFieldChanged);
+            SetValueEvt -= ChangeValue;
         }
     }
 }

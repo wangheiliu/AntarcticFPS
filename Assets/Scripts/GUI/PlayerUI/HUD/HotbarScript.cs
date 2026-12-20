@@ -334,6 +334,7 @@ public class HotbarScript : MonoBehaviour
 
     private async Awaitable DropWeapon(Weapon weapon)
     {
+        if (weapon == null) return;
         if (pickableWeapons.TryGetValue(weapon, out var pickableWeaponComponent))
         {
             await LoadWeaponFromInventory(weapon.data.weaponType);

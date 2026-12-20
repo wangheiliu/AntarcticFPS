@@ -141,9 +141,10 @@ public class SettingsScript : MonoBehaviour
         }
 
         PlayerSettings clone = new PlayerSettings();
-        foreach (FieldInfo field in typeof(PlayerSettings).GetFields(BindingFlags.Public | BindingFlags.Instance))
+        List<(string, object)> fields = source.GetFieldNames(source);
+        foreach ((string fieldName, object val) in fields)
         {
-            field.SetValue(clone, field.GetValue(source));
+            clone.CopyToNewProp(fieldName, source, clone);
         }
 
         return clone;
@@ -223,32 +224,23 @@ public class SettingsScript : MonoBehaviour
 
     private void LoadSettings()
     {
-        FieldInfo[] fields = typeof(PlayerSettings).GetFields(BindingFlags.Public | BindingFlags.Instance);
-        foreach (var field in fields)
+        List<(string, object)> fieldNames = settingData.GetFieldNames(settingData);
+        foreach ((string field, object value) in fieldNames)
         {
-            var settingElement = basicSettingsObjects.Find(e => e.DataName.ToLower() == field.Name.ToLower());
-            string fieldName = field.Name;
-            object fieldValue = field.GetValue(settingData);
-            RangeAttribute rangeAttribute = field.GetCustomAttribute<RangeAttribute>();
-            settingElementsDictionary[fieldName] = fieldValue;
+            var settingElement = basicSettingsObjects.Find(e => e.DataName.ToLower() == field.ToLower());
+            settingElementsDictionary[field] = value;
             if (settingElement == null)
             {
                 continue;
             }
-
             (settingElement as VisualElement).dataSource = settingsDatabase.settingsObjects.Find(data => data.DataName == settingElement.DataName);
-            
-            if (settingElement is CustomIntSlider slider)
+
+            if (settingElement is BaseSettingElement element)
             {
-                slider.Value = Convert.ToInt32(fieldValue);
-            }
-            else if (settingElement is SlideToggle toggle) //change this
+                element.SetValue(value);
+            } else if (settingElement is SlideToggle toggle)
             {
-                toggle.value = Convert.ToBoolean(fieldValue);
-            }
-            else
-            {
-                Debug.LogWarning($"Unsupported setting element type: {settingElement.GetType().Name}");
+                toggle.value = Convert.ToBoolean(value);
             }
         }
     }
@@ -263,7 +255,9 @@ public class SettingsScript : MonoBehaviour
     #region Data
     private void ValueChanged(string dataName, object newValue)
     {
-        FieldInfo field = typeof(PlayerSettings).GetField(dataName, BindingFlags.Public | BindingFlags.Instance);
+        settingData.SetNewValue(settingData, dataName, newValue);
+        settingElementsDictionary[dataName] = newValue;
+        /*FieldInfo field = typeof(PlayerSettings).GetField(dataName, BindingFlags.Public | BindingFlags.Instance);
         if (field == null)
         {
             return; // this is the problem affecting this
@@ -271,7 +265,7 @@ public class SettingsScript : MonoBehaviour
 
         object convertedValue = Convert.ChangeType(newValue, field.FieldType);
         field.SetValue(settingData, convertedValue);
-        settingElementsDictionary[dataName] = convertedValue;
+        settingElementsDictionary[dataName] = convertedValue;*/
     }
 
     private async Awaitable SaveSettings()
@@ -326,6 +320,10 @@ public class SettingsScript : MonoBehaviour
     #region Value Changed Events
     private void OnValueChangedEvt<T>(ChangeEvent<T> evt, string dataName)
     {
+        if (EqualityComparer<T>.Default.Equals(evt.newValue, evt.previousValue))
+        {
+            return;
+        }
         ValueChanged(dataName, evt.newValue);
     }
 

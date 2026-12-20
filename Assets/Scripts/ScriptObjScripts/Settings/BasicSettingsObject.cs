@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Unity.Properties;
 using UnityEngine;
@@ -22,7 +23,8 @@ namespace Game.ScriptableObjects.Settings
         Codes
     }
 
-    public abstract class BasicSettingsObject : ScriptableObject, INotifyBindablePropertyChanged
+    [GeneratePropertyBag]
+    public partial class BasicSettingsObject : ScriptableObject, INotifyBindablePropertyChanged
     {
         [Header("Basic Setting Info", order = 0)]
         
@@ -50,7 +52,9 @@ namespace Game.ScriptableObjects.Settings
             }
         }
         public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
+        [CreateProperty]
         public SettingControlType controlType;
+        [CreateProperty]
         public SettingLocation settingLocation = SettingLocation.General;
         
         protected void UpdateProp([CallerMemberName] string propName = "")

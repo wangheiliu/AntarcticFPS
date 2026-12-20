@@ -181,7 +181,7 @@ public class ShopData : MonoBehaviour
             groups[group].Add(statValue);
         }
         // use a foreach loop to clone these cards for the group
-        foreach (var group in groups)
+        foreach (var group in groups.OrderBy(pairs => pairs.Key))
         {
             var infoCardClone = infoCardTemplate.Instantiate();
             VisualElement cardRoot = infoCardClone.Q<VisualElement>("info-card");

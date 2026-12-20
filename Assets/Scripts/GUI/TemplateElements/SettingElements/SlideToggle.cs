@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System;
 using Game.ScriptableObjects.Settings;
-using UnityEditor.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Unity.Properties;

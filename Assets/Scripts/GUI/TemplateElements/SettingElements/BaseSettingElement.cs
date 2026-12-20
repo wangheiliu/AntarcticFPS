@@ -44,6 +44,8 @@ namespace BasicUIControls
                 dataNameBinding?.MarkDirty();
             }
         }
+
+        public event Action<object> SetValueEvt;
         protected void InitBaseDataBinding()
         {
             dataNameBinding = new DataBinding()
@@ -60,9 +62,21 @@ namespace BasicUIControls
                 bindingMode = BindingMode.ToTarget
             };
         }
-        protected virtual void OnDetachFromPanel(DetachFromPanelEvent evt) { }
-        protected virtual void OnAttachToPanel(AttachToPanelEvent evt) { }
+        protected virtual void OnDetachFromPanel(DetachFromPanelEvent evt)
+        {
+            SetValueEvt -= ChangeValue;
+        }
+        protected virtual void OnAttachToPanel(AttachToPanelEvent evt)
+        {
+            SetValueEvt += ChangeValue;
+        }
         protected virtual void UpdateVisuals() { }
+        protected virtual void ChangeValue(object value) {}
+        
+        public virtual void SetValue<T>(T target)
+        {
+            SetValueEvt?.Invoke(target);
+        }
     }
 }
 

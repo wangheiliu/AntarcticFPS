@@ -176,6 +176,8 @@ namespace BasicUIControls
             }
 
             OnListChanged();
+            RegisterCallback<AttachToPanelEvent>(base.OnAttachToPanel);
+            RegisterCallback<DetachFromPanelEvent>(base.OnDetachFromPanel);
         }
         private void OnListChanged()
         {
@@ -234,6 +236,14 @@ namespace BasicUIControls
             if (evt.target is Label label)
             {
                 Select(label);
+            }
+        }
+
+        protected override void ChangeValue(object newValue)
+        {
+            if (newValue is string value)
+            {
+                Option = value;
             }
         }
 

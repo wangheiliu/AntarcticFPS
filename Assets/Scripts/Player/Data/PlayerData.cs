@@ -2,6 +2,9 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UnityEngine.Serialization;
+using Unity.Properties;
+using System.Linq;
+using Unity.SmartStrings.PersistentVariables;
 
 namespace Player.PlayerData
 {
@@ -41,19 +44,69 @@ namespace Player.PlayerData
         // add more stats when the game expands
     }
 
-    [Serializable]
-    public class PlayerSettings
+    [Serializable, GeneratePropertyBag]
+    public partial class PlayerSettings
     {
-        [Range(0, 100)] [SettingsAttribute("Volume")]
+        [CreateProperty, Range(0, 100)] [SettingsAttribute("Volume")]
         public int volume = 50;
-        [Range(0, 100)][SettingsAttribute("Field of View")]
+        [CreateProperty, Range(0, 100)][SettingsAttribute("Field of View")]
         public int fov = 90;
+
+        [CreateProperty]
         [SettingsAttribute("V-Sync")]
         public bool vSync = true;
+
+        [CreateProperty]
         [SettingsAttribute("Fullscreen")]
         public bool fullscreen = true;
+
+        [CreateProperty]
         [SettingsAttribute("Shadows")]
         public bool shadowsEnabled = true;
+
+        public List<(string, object)> GetFieldNames<T>(T target) where T : PlayerSettings
+        {
+            var bag = PropertyBag.GetPropertyBag<T>();
+            if (bag == null) return new();
+            List<(string, object)> fieldNames = new();
+            foreach (var setting in bag.GetProperties(ref target))
+            {
+                string fieldName = setting.Name;
+                fieldNames.Add((fieldName, setting.GetValue(ref target)));
+            }
+            return fieldNames;
+        }
+
+        public void CopyToNewProp<T>(string name, T source, T target) where T : PlayerSettings
+        {
+            var bag = PropertyBag.GetPropertyBag<T>();
+            if (bag == null) return;
+            var sourceProps = bag.GetProperties(ref source);
+            var cloneProps = bag.GetProperties(ref target);
+
+            var sourceProp = sourceProps.FirstOrDefault(m => m.Name == name);
+            var cloneProp = cloneProps.FirstOrDefault(m => m.Name == name);
+
+            if (sourceProp == null || cloneProp == null)
+            {
+                Debug.LogWarning("No property found");
+                return;
+            }
+            Debug.Log($"Setting {sourceProp.Name} from {source} to {target}");
+            cloneProp.SetValue(ref target, sourceProp.GetValue(ref source));
+        }
+
+        public void SetNewValue<T>(T target, string propName, object newValue) where T : PlayerSettings
+        {
+            var bag = PropertyBag.GetPropertyBag<T>();
+            if (bag == null) return;
+            var props = bag.GetProperties();
+            var prop = props.FirstOrDefault(m => m.Name == propName);
+            if (prop != null)
+            {
+                prop.SetValue(ref target, newValue);
+            }
+        }
     }
 
     [Serializable]

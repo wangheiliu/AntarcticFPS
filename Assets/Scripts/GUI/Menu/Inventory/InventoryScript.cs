@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Game.ScriptableObjects.Shop;
 using Game.Weapons;
+using System.Text.RegularExpressions;
 
 public class InventoryScript : MonoBehaviour
 {
@@ -318,9 +319,25 @@ public class InventoryScript : MonoBehaviour
 
         CheckEquipped(GeneralPlayerDataManager.WeaponsOwned.Find(m => m.weaponName == data.dataName));
 
-        FieldInfo[] fields = data.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy); // use GetType() to include child classes
+        //FieldInfo[] fields = data.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy); // use GetType() to include child classes
+        List<(StatDisplay, object)> attributes = data.GetItemAttributeDispatcher(data);
+        foreach ((StatDisplay attribute, object value) in attributes)
+        {
+            string group = attribute.Group;
 
-        foreach (var field in fields)
+            if (!groups.ContainsKey(group))
+            {
+                groups[group] = new();
+            }
+
+            groups[group].Add(new()
+            {
+                Name = attribute.DisplayName,
+                Unit = attribute.Unit,
+                Value = value
+            });
+        }
+        /*foreach (var field in fields)
         {
             var attribute = field.GetCustomAttribute<StatDisplay>();
             if (attribute == null)
@@ -351,9 +368,8 @@ public class InventoryScript : MonoBehaviour
             });
 
 
-        }
-
-        foreach (var i_group in groups)
+        }*/
+        foreach (var i_group in groups.OrderBy(pair => pair.Key))
         {
             var infoClone = propertyTree.Instantiate();
             VisualElement cardRoot = infoClone.Q<VisualElement>("info-card");
