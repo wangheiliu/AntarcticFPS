@@ -49,7 +49,7 @@ namespace Game.GUI.Menu
                 {
                     if (buttonStates.TryGetValue(btn.name, out MenuState state))
                     {
-                        Debug.Log("Clicked!");
+                        //Debug.Log("Clicked!");
                         isClosing = true;
                         currentState = state;
                         if (currentState == MenuState.MainMenu)
@@ -57,10 +57,6 @@ namespace Game.GUI.Menu
                             menuDocument.OnPauseEventNotifier(false);
                         }
                         EnablePauseMenu(false);
-                    }
-                    else
-                    {
-                        Debug.LogWarning("You clicked the wrong type fool!");
                     }
                 }, CallbackOptions.Removable);
             }

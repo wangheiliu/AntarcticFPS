@@ -8,10 +8,10 @@ public class HUDScript : MonoBehaviour
     [SerializeField] private PanelRenderer uIDocument;
     private event Action OnHealthChanged;
     private event Action OnStaminaChanged;
-    public float health = 100;
-    public float stamina = 100;
+    protected float health = 100;
+    protected float stamina = 100;
 
-    public float Health
+    public virtual float Health
     {
         get => health;
         set
@@ -25,7 +25,7 @@ public class HUDScript : MonoBehaviour
         }
     }
 
-    public float Stamina
+    public virtual float Stamina
     {
         get => stamina;
         set
@@ -53,7 +53,7 @@ public class HUDScript : MonoBehaviour
         uIDocument.RegisterUIReloadCallback(OnGUIReload);
     }
 
-    private void OnGUIReload(PanelRenderer renderer, VisualElement _root, int version)
+    protected virtual void OnGUIReload(PanelRenderer renderer, VisualElement _root, int version)
     {
         if (currVersion == version) return;
         currVersion = version;

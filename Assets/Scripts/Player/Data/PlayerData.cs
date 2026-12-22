@@ -92,7 +92,6 @@ namespace Player.PlayerData
                 Debug.LogWarning("No property found");
                 return;
             }
-            Debug.Log($"Setting {sourceProp.Name} from {source} to {target}");
             cloneProp.SetValue(ref target, sourceProp.GetValue(ref source));
         }
 

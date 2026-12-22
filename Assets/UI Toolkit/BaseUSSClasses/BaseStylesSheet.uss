@@ -7,7 +7,8 @@
     --main-dark-color-active: #4d4d4d;
     --close-button-color: rgb(255, 0, 0);
     --close-button-hover-color: rgb(90, 0, 0);
-    --close-button-active-color: rgb(219, 90, 90);
+    --close-button-active-color: #DD4C4C;
+    --light-green: #40FF40;
 }
 
 .unity-scroller--horizontal {
@@ -181,4 +182,26 @@ LevelInfoElement #level-info-title {
 
 .level-locked {
     filter: blur(3px);
+}
+
+.universal-health-bar {
+    overflow: hidden;
+}
+.universal-health-bar .unity-progress-bar__progress {
+    background-color: var(--light-green);
+    margin: 0;
+
+    transition-property: right;
+    transition-duration: 0.25s;
+}
+
+.universal-health-bar .unity-progress-bar__title {
+    color: white;
+}
+
+.universal-health-bar .unity-progress-bar__background {
+    background-color: #DD4C4C;
+    border-color: white;
+    border-radius: 10px;
+    overflow: hidden;
 }

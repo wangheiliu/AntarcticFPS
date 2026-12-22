@@ -15,13 +15,15 @@ namespace Game.Mechanics.NavNPC.Enemy
         [Header("Enemy Settings")]
         [SerializeField] private float detectionDistance = 10f;
         [SerializeField] private float loseSightCounter = 0f;
+
         [SerializeField] private float maxSpeed = 5f;
-        [SerializeField]
-        [Tooltip("The maximum distance the enemy can be from the target")]
+
+        [SerializeField, Tooltip("The maximum distance the enemy can be from the target")]
         private float maxDistanceFromTarget = 2f;
-        [SerializeField]
-        [Tooltip("The angle within which the enemy can detect the player")]
+
+        [SerializeField, Tooltip("The angle within which the enemy can detect the player")]
         private float detectionAngle = 45f;
+
         [SerializeField] private float loseTime = 5f;
 
         [Header("Enemy Targeting")]
@@ -107,14 +109,16 @@ namespace Game.Mechanics.NavNPC.Enemy
 
         private Transform FindClosestTarget()
         {
+            Transform closestTarget = Target;
             int hits = Physics.OverlapSphereNonAlloc(transform.position + (transform.forward * detectionDistance), detectionDistance, hitsCollider, layerMask: playerMask);
             if (hits == 0 && hitsCollider[0] == null)
             {
                 loseSightCounter += Time.deltaTime;
-                return LoseSightOfTarget() ? Target : null;
+                return LoseSightOfTarget() ? Target : null; // fix this
+            } else
+            {
+                closestTarget = hitsCollider[0].transform;
             }
-
-            Transform closestTarget = hitsCollider[0].transform;
 
             Vector3 dirToTarget = (closestTarget.position - transform.position).normalized;
             float angleCheck = Vector3.SignedAngle(transform.forward, dirToTarget, Vector3.up);
@@ -139,6 +143,11 @@ namespace Game.Mechanics.NavNPC.Enemy
                 {
                     loseSightCounter = 0f;
                     return Target;
+                }
+
+                if (!hit.transform.gameObject.CompareTag("Player"))
+                {
+                    return LoseSightOfTarget() ? Target : null;
                 }
                 if (isInFieldOfView)
                 {
@@ -212,59 +221,69 @@ namespace Game.Mechanics.NavNPC.Enemy
 
         private void CheckBounds()
         {
-            if (Target != null) return;
+            if (Target != null) {
+                agent.updateRotation = true;
+                isRotating = false;
+                return;  
+            }
             if (!NavMesh.FindClosestEdge(transform.position, out NavMeshHit hit, NavMesh.AllAreas))
             {
                 //Debug.Log("No nearest edge found");
                 agent.updateRotation = true;
+                isRotating = false;
                 return;
             }
+            Debug.Log(hit.position);
             float dot = Vector3.Dot(transform.forward, (hit.position - transform.position).normalized);
             //Debug.Log($"Enemy dot is: {dot}");
-            Debug.DrawLine(transform.forward, (hit.position - transform.position).normalized, Color.green);
+            
             if (hit.distance > 1f)
             {
                 agent.updateRotation = true;
-                return;
-            }
-
-            Vector3 desiredDir = -(hit.position - transform.position).normalized;
-            Quaternion desiredRot = Quaternion.LookRotation(desiredDir); //temporarily subsitute in as transform.rotation, if it is rotating, then rotatetowards
-            desiredRot.eulerAngles = new Vector3(0f, desiredRot.eulerAngles.y, 0f);
-            if (Quaternion.Angle(transform.rotation, desiredRot) < 5f && isRotating)
-            {
-                agent.updateRotation = true;
                 isRotating = false;
-                originalRot = desiredRot;
                 return;
             }
-
-            
-
-            if (dot > 0.1f) //change up this condition
+            // FOCUS DOWN HERE SOLDIER
+            if (dot > 0.1f)
             {
-                //Debug.Log("Enemy is facing away from the wall.");
+                Debug.Log($"Enemy is facing towards the wall. Dot value: {dot}, Position: {transform.position}, Wall position: {hit.position}");
                 originalRot = transform.rotation;
                 agent.updateRotation = false;
                 isRotating = true;
             } else
             {
-                if (isRotating)
+                if (!isRotating)
                 {
-                    transform.rotation = Quaternion.SlerpUnclamped(originalRot, desiredRot, agent.angularSpeed * Time.deltaTime);
-                } else
-                {
+                    Debug.Log("Enemy is not rotating");
                     agent.updateRotation = true;
+                    return;
                 }
-                return;
             }
+            //if not rotating, assign desired rotation, maybe?
+            Vector3 desiredDir = -(hit.position - transform.position).normalized;
+            Debug.DrawLine(transform.position, (hit.position - transform.position).normalized, Color.green);
+            Quaternion desiredRot = Quaternion.LookRotation(desiredDir); // this line is probably causing problems
+            desiredRot.eulerAngles = new Vector3(0f, desiredRot.eulerAngles.y, 0f);
+            Debug.Log($"Enemy desired rotation: {desiredRot}\nEnemy current roation: {transform.rotation}");
+            agent.updateRotation = false;
 
             if (isRotating)
             {
-                transform.rotation = Quaternion.SlerpUnclamped(originalRot, desiredRot, agent.angularSpeed * Time.deltaTime);
-                isRotating = true;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, desiredRot, agent.angularSpeed * Time.deltaTime);
+            } else
+            {
+                agent.updateRotation = true;
             }
-            Debug.Log("Rotating...");
+
+            if (Quaternion.Angle(transform.rotation, desiredRot) < 5f && isRotating)
+            {
+                agent.updateRotation = true;
+                isRotating = false;
+                originalRot = desiredRot;
+                Debug.Log("Finished rotating");
+                return;
+            }
+           Debug.Log($"Enemy dot is: {dot}. Is enemy rotating? {isRotating}.\n Is enemy updating its rotation automatically? {agent.updateRotation}");
         }
     }
 }

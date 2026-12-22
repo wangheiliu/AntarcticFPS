@@ -1,0 +1,50 @@
+.world-health-text {
+    color: white;
+    font-size: 25px;
+    margin: 4px;
+    padding: 2px;
+    flex-shrink: 1;
+}
+
+.level-text {
+    -unity-font-style: italic;
+    white-space: normal;
+    max-width: 35%;
+    min-width: 25%;
+    -unity-text-align: middle-left;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    border-right-width: 1px;
+    border-color: white;
+    padding-right: 4px;
+}
+
+.name-text {
+    white-space: normal;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    -unity-text-auto-size: best-fit 7px 40px;
+    max-width: 70%;
+}
+
+#health-text-container {
+    gap: 5px;
+}
+
+#world-health-bar .unity-progress-bar__title {
+    font-size: 7px;
+    padding: 1px 0;
+    height: 100%;
+    width: 100%;
+}
+
+#world-health-bar .unity-progress-bar__background {
+    max-height: 10px;
+    min-height: 10px;
+    border-radius: 3px;
+}
+
+#world-health-bar .unity-progress-bar__container {
+    min-height: 10px;
+    max-height: none;
+}

@@ -249,9 +249,7 @@ public static class CurrentPlayerData
     public static void SetRuntimeValues(PlayerData data)
     {
         data.progressionData.levelsCompletedSet = data.progressionData.levelsCompleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Debug.Log($"Levels Completed Set: {string.Join(", ", data.progressionData.levelsCompletedSet)}");
         data.weaponsOwnedSet = data.weaponsOwned.ToHashSet(new WeaponsInventoryComparer());
-        Debug.Log($"Weapons Owned Set: {string.Join(", ", data.weaponsOwnedSet.Select(w => w.weaponName))}");
         foreach (var weapon in data.weaponsOwnedSet)
         {
             weapon.attachmentsSet = weapon.attachments.ToHashSet(StringComparer.OrdinalIgnoreCase);

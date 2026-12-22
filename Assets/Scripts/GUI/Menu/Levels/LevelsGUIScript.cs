@@ -286,7 +286,6 @@ public class LevelsGUIScript : MonoBehaviour
         isUIReady = false;
         root.style.display = DisplayStyle.Flex;
         levelSelectContainer.style.display = DisplayStyle.Flex;
-        Debug.Log("Making root visible...");
         root.schedule.Execute(() =>
         {
             if (levelSelectContainer == null) return;
