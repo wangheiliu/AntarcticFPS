@@ -1,4 +1,5 @@
 using System;
+using Game.GUI.CoreFeatures;
 using Game.ScriptableObjects.Shop;
 using NUnit.Framework;
 using Unity.Properties;
@@ -15,12 +16,9 @@ public interface IProximityPromptTriggerable
 }
 
 [RequireComponent(typeof(PanelRenderer))]
-public class ProximityPrompt : MonoBehaviour
+public class ProximityPrompt : BillboardGui
 {
-    [Header("UI")]
-    [SerializeField] private PanelRenderer document;
     [Header("Players")]
-    [SerializeField] private Camera playerCamera;
     [SerializeField] private GameObject character;
     [SerializeField] private IProximityPromptTriggerable triggerableScript;
     private int excludeMasks;
@@ -60,7 +58,6 @@ public class ProximityPrompt : MonoBehaviour
             keyBinding?.MarkDirty();
         }
     }
-    [SerializeField] private float visibilityDistance = 10f;
     [SerializeField] private float maxHeldTime = 3f;
 
     private float wasHeldFor = 0f;
@@ -170,7 +167,7 @@ public class ProximityPrompt : MonoBehaviour
     void Update()
     {
         FacePromptBox();
-
+        CalculatePanelMaxWidthAndMaxHeight();
         if (root != null)
         {
             if (CalculateDistance() && IsCameraFacingPrompt())
@@ -200,7 +197,7 @@ public class ProximityPrompt : MonoBehaviour
                 WasHeldFor = 0f;
             }
 
-            if (wasHeldFor >= maxHeldTime && maxHeldTime > 0f)
+            if (WasHeldFor >= maxHeldTime && maxHeldTime > 0f)
             {
                 WasHeldFor = 0f;
                 OnPromptTrigger?.Invoke();
@@ -263,39 +260,7 @@ public class ProximityPrompt : MonoBehaviour
         promptProgress.style.borderBottomRightRadius = safeRadius;
     }
 
-    private bool CalculateDistance()
-    {
-        Vector3 distance = character.transform.position - transform.position;
-        float magnitude = distance.sqrMagnitude;
-
-        if (magnitude < (visibilityDistance * visibilityDistance))
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-
-    private bool IsCameraFacingPrompt()
-    {
-        Vector3 viewPos = playerCamera.WorldToViewportPoint(document.transform.position);
-
-        bool isInBounds = viewPos.x >= 0 && viewPos.x <= 1 && viewPos.y >= 0 && viewPos.y <= 1 && viewPos.z > 0;
-        if (!isInBounds) return false;
-
-        if (Physics.Linecast(playerCamera.transform.position, document.bounds.center, out RaycastHit hit))
-        {
-            if (hit.transform == document.transform)
-            {
-                return true;
-            }
-            return false;
-        }
-
-        return true;
-    }
+    
 
     private void PromptVisibility(bool setting)
     {

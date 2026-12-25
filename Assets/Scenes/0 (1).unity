@@ -4521,13 +4521,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d1b7874d140c4248aa3b778c35ce577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProximityPrompt
-  document: {fileID: 931414494}
   playerCamera: {fileID: 1218873617}
+  document: {fileID: 931414494}
+  visibilityDistance: 10
   character: {fileID: 1418771229}
   title: Uzi
   subtitle: Pick Up
   key: 19
-  visibilityDistance: 10
   maxHeldTime: 3
 --- !u!1931382934 &931414494
 PanelRenderer:
@@ -10086,6 +10086,31 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -2670845788552415730, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
+--- !u!1 &1674732760 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4698520417891795613, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+  m_PrefabInstance: {fileID: 5137560999664054974}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1931382934 &1674732763 stripped
+PanelRenderer:
+  m_CorrespondingSourceObject: {fileID: 2410592326555754252, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+  m_PrefabInstance: {fileID: 5137560999664054974}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1674732764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674732760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd3f2f512e575d447b21ddb2ef1e4847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.GUI.CoreFeatures.BillboardGui
+  playerCamera: {fileID: 1218873617}
+  document: {fileID: 1674732763}
+  visibilityDistance: 10
 --- !u!1 &1678074034 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 139624680252632994, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
@@ -10305,13 +10330,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d1b7874d140c4248aa3b778c35ce577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProximityPrompt
-  document: {fileID: 1750152189}
   playerCamera: {fileID: 1218873617}
+  document: {fileID: 1750152189}
+  visibilityDistance: 10
   character: {fileID: 1418771229}
   title: Interact
   subtitle: 
   key: 19
-  visibilityDistance: 10
   maxHeldTime: 3
 --- !u!1931382934 &1750152189
 PanelRenderer:
@@ -11552,6 +11577,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1986607851}
   - component: {fileID: 1986607850}
+  - component: {fileID: 1986607852}
   m_Layer: 7
   m_Name: EnemyHealthBar
   m_TagString: Untagged
@@ -11636,6 +11662,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 466840081}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &1986607852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986607849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd3f2f512e575d447b21ddb2ef1e4847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.GUI.CoreFeatures.BillboardGui
+  playerCamera: {fileID: 1218873617}
+  document: {fileID: 1986607850}
+  visibilityDistance: 10
 --- !u!1 &2004033564 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7225194804724092558, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
@@ -11802,6 +11843,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2015727205 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2613927524722944838, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+  m_PrefabInstance: {fileID: 5137560999664054974}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1931382934 &2015727207 stripped
+PanelRenderer:
+  m_CorrespondingSourceObject: {fileID: 3510609401531900872, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+  m_PrefabInstance: {fileID: 5137560999664054974}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2015727208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2015727205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a075bf84c20649840a8bc1f4cee42389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NametagInputScript
+  renderer: {fileID: 2015727207}
 --- !u!1 &2042051576 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2067173513317434134, guid: f1cd6800d51724d4291ee22764292e86, type: 3}
@@ -12487,6 +12551,10 @@ PrefabInstance:
       propertyPath: menuStateDictionary.Array.data[6].value.camera
       value: 
       objectReference: {fileID: 888919708}
+    - target: {fileID: 3852551257452437950, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      propertyPath: menuStateDictionary.Array.data[4].value.documents.Array.size
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4622685756964569723, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -12539,6 +12607,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6171777991637498198, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      propertyPath: source
+      value: 
+      objectReference: {fileID: 2015727208}
     - target: {fileID: 6946091684769533845, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -12569,7 +12641,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4852638125815355154, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
       insertIndex: -1
       addedObject: {fileID: 94281673}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4698520417891795613, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1674732764}
+    - targetCorrespondingSourceObject: {fileID: 2613927524722944838, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2015727208}
   m_SourcePrefab: {fileID: 100100000, guid: 5ff94699e5e1bd0438784062b4548600, type: 3}
 --- !u!4 &5137560999664054975 stripped
 Transform:
